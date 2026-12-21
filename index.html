@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kenzo Fitness Baner — Staff & Admin Operations</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="./kenzo_fitness_logo.jpg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669'
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div class="mx-auto max-w-2xl px-4 py-6 space-y-5">
+
+    <!-- Top Header & Interface Switcher -->
+    <header class="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 shadow-xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-500/40 bg-slate-950">
+            <img
+              id="app-logo-img"
+              src="./kenzo_fitness_logo.jpg"
+              alt="Kenzo Fitness Baner Logo"
+              class="h-full w-full object-contain"
+              onerror="this.classList.add('hidden'); document.getElementById('app-logo-fallback').classList.remove('hidden');"
+            />
+            <div id="app-logo-fallback" class="hidden flex flex-col items-center justify-center leading-none text-center">
+              <span class="text-sm font-black tracking-wider text-emerald-400">KF</span>
+              <span class="text-[9px] font-semibold tracking-widest text-slate-400">KENZO</span>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <span class="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+              Kenzo Fitness Baner
+            </span>
+            <h1 id="header-title" class="mt-1 truncate text-lg font-bold text-white">
+              Staff &amp; Admin Portal
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="pwa-install-btn"
+            type="button"
+            onclick="triggerPwaInstall()"
+            class="hidden rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition"
+          >
+            Install App
+          </button>
+          <button
+            id="admin-lock-btn"
+            type="button"
+            onclick="toggleAdminLock()"
+            class="hidden rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-white transition"
+          >
+            Lock Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+        <button
+          id="mode-staff-btn"
+          type="button"
+          onclick="switchInterface('staff')"
+          class="rounded-lg bg-emerald-500 px-3 py-2.5 text-sm font-semibold text-slate-950 shadow transition"
+        >
+          Staff Interface
+        </button>
+        <button
+          id="mode-admin-btn"
+          type="button"
+          onclick="switchInterface('admin')"
+          class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white transition"
+        >
+          Admin Console
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== STAFF INTERFACE ==================== -->
+    <main id="staff-interface" class="space-y-4">
+
+      <!-- 1. STAFF LOGIN GATE -->
+      <section id="staff-login-screen" class="rounded-2xl border border-emerald-500/30 bg-slate-900/90 p-5 shadow-xl space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Staff Login Required</h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Select your name and enter your secret PIN to access attendance, HR requests, and PT slots.
+            </p>
+          </div>
+          <span class="rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 text-[11px] font-semibold text-amber-300">
+            Locked
+          </span>
+        </div>
+
+        <form id="staff-login-form" onsubmit="handleStaffLogin(event)" class="space-y-3.5">
+          <div>
+            <label for="login-staff-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Select Staff / Trainer
+            </label>
+            <select
+              id="login-staff-select"
+              required
+              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            >
+              <option value="" disabled selected>-- Choose your name --</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="login-staff-pin" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Secret Staff PIN
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="login-staff-pin"
+                type="password"
+                maxlength="20"
+                required
+                placeholder="Enter your secret PIN"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                onclick="togglePinVisibility('login-staff-pin')"
+                class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 text-xs font-semibold text-slate-300 hover:text-white"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <p id="staff-login-error" class="hidden text-xs font-medium text-rose-400"></p>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition"
+          >
+            Unlock My Staff Portal
+          </button>
+        </form>
+      </section>
+
+      <!-- 2. LOGGED-IN STAFF WORKSPACE -->
+      <div id="staff-logged-in-view" class="hidden space-y-4">
+
+        <!-- Staff Approval Notification Banner -->
+        <div id="staff-approval-banner" class="hidden rounded-2xl border border-emerald-500/40 bg-emerald-950/35 px-4 py-3 flex items-start justify-between gap-3">
+          <div class="space-y-0.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Approval Notification</p>
+            <p id="staff-approval-banner-text" class="text-xs font-medium text-white"></p>
+          </div>
+          <button
+            type="button"
+            onclick="dismissStaffApprovalBanner()"
+            class="shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950/70 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-slate-900"
+          >
+            Dismiss
+          </button>
+        </div>
+
+        <!-- Active Staff Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-950/25 px-4 py-3">
+          <div class="flex items-center gap-2.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-emerald-300/80 font-semibold">Logged In As</p>
+              <p id="active-staff-badge" class="text-sm font-bold text-white">—</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="logoutStaff()"
+            class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-rose-500/50 hover:text-rose-300 transition"
+          >
+            Logout
+          </button>
+        </div>
+
+        <!-- Staff Options Navigation -->
+        <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5">
+          <button id="staff-tab-scanner" type="button" onclick="switchStaffTab('scanner')" class="rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-slate-950 transition">
+            Attendance
+          </button>
+          <button id="staff-tab-history" type="button" onclick="switchStaffTab('history')" class="rounded-xl bg-slate-800/80 px-3 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition">
+            History
+          </button>
+          <button id="staff-tab-leave" type="button" onclick="switchStaffTab('leave')" class="rounded-xl bg-slate-800/80 px-3 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition">
+            Leave
+          </button>
+          <button id="staff-tab-halfday" type="button" onclick="switchStaffTab('halfday')" class="rounded-xl bg-slate-800/80 px-3 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition">
+            Half Day
+          </button>
+          <button id="staff-tab-pt" type="button" onclick="switchStaffTab('pt')" class="col-span-2 sm:col-span-1 rounded-xl bg-slate-800/80 px-3 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition">
+            PT Slots
+          </button>
+        </nav>
+
+        <!-- Tab A: QR Attendance Scanner -->
+        <section id="staff-panel-scanner" class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Attendance Check-In / Out</h2>
+              <p class="text-xs text-slate-400">Must be within 50m of the gym; Check IN is required before Check OUT.</p>
+            </div>
+            <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+              50m Zone • IN→OUT
+            </span>
+          </div>
+
+          <div>
+            <label for="scanner-staff-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Staff / Trainer Name (Locked)
+            </label>
+            <input
+              id="scanner-staff-name"
+              type="text"
+              readonly
+              class="w-full rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2.5 text-sm font-semibold text-emerald-300 cursor-not-allowed"
+            />
+          </div>
+
+          <!-- Split Shift Session Selector (Shown for Split-Shift Staff) -->
+          <div id="shift-session-box" class="hidden">
+            <label for="scanner-shift-session" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Split Shift Session
+            </label>
+            <select
+              id="scanner-shift-session"
+              onchange="renderRecentScans()"
+              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            >
+              <option value="Session 1">Session 1 (Morning Shift)</option>
+              <option value="Session 2">Session 2 (Evening Shift)</option>
+            </select>
+          </div>
+
+          <p id="qr-scanner-status" class="rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-xs text-slate-400">
+            Tap <strong>Check IN</strong> or <strong>Check OUT</strong> (within 50m of gym; Check IN first).
+          </p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="recordAttendance('Check IN', 'Manual')" class="rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition">
+              Check IN
+            </button>
+            <button type="button" onclick="recordAttendance('Check OUT', 'Manual')" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700 transition">
+              Check OUT
+            </button>
+          </div>
+
+          <div class="border-t border-slate-800 pt-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Recent Scans</h3>
+            <ul id="recent-scans-list" class="space-y-1.5 text-xs text-slate-400">
+              <li>No scans recorded yet today.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Tab E: My Previous Attendance History -->
+        <section id="staff-panel-history" class="hidden rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">My Attendance History</h2>
+              <p class="text-xs text-slate-400">Your previous Check IN and Check OUT records.</p>
+            </div>
+            <button
+              type="button"
+              onclick="syncAttendanceHistory(true)"
+              class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-slate-700 transition"
+            >
+              Refresh History
+            </button>
+          </div>
+
+          <p id="attendance-history-status" class="text-[11px] text-slate-400"></p>
+          <div id="staff-attendance-history-list" class="space-y-2 max-h-96 overflow-y-auto pr-1">
+            <p class="text-xs text-slate-400">No attendance history loaded yet.</p>
+          </div>
+        </section>
+
+        <!-- Tab B: Leave Approval Request -->
+        <section id="staff-panel-leave" class="hidden rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-4">
+          <h2 class="text-base font-bold text-white">Leave Approval Request</h2>
+          <form onsubmit="submitHrRequest(event, 'Leave')" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">From Date</label>
+                <input id="leave-from" type="date" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">To Date</label>
+                <input id="leave-to" type="date" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Reason</label>
+              <input id="leave-reason" type="text" required placeholder="Personal / medical / family work" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition">
+              Submit Leave Request
+            </button>
+          </form>
+
+          <div class="border-t border-slate-800 pt-3 space-y-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">My Leave &amp; Half-Day Status</h3>
+            <div id="staff-my-requests-list" class="space-y-2 text-xs text-slate-400">
+              <p>No leave or half-day requests submitted yet.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab C: Half Day Approval Request -->
+        <section id="staff-panel-halfday" class="hidden rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-3.5">
+          <h2 class="text-base font-bold text-white">Half Day Approval Request</h2>
+          <form onsubmit="submitHrRequest(event, 'Half Day')" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Date</label>
+                <input id="halfday-date" type="date" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Session</label>
+                <select id="halfday-session" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                  <option value="First Half (Morning)">First Half (Morning)</option>
+                  <option value="Second Half (Evening)">Second Half (Evening)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Reason</label>
+              <input id="halfday-reason" type="text" required placeholder="Appointment / shift adjustment" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition">
+              Submit Half Day Request
+            </button>
+          </form>
+        </section>
+
+        <!-- Tab D: PT Slots (Free Slots Only + Link to Personal Trainer Sheet) -->
+        <section id="staff-panel-pt" class="hidden rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Free PT Slots (Consolidated Sync)</h2>
+              <p id="trainer-pt-subtitle" class="text-xs text-slate-400">Fill client details directly inside your linked PT sheet.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="syncFreeSlotsFromSheet()" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-slate-700 transition">
+                Sync Free Slots
+              </button>
+              <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                <button id="trainer-days-mwf" type="button" onclick="setTrainerPtDays('MWF')" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950">MWF</button>
+                <button id="trainer-days-tts" type="button" onclick="setTrainerPtDays('TTS')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300">TTS</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3.5 py-2.5">
+            <span class="text-xs text-slate-300">Update client name &amp; package in your sheet:</span>
+            <a id="trainer-sheet-link" href="#" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition">
+              Open My PT Sheet
+            </a>
+          </div>
+
+          <p id="slot-sync-status" class="text-[11px] text-slate-400"></p>
+          <div id="trainer-pt-slots-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- ==================== ADMIN CONSOLE ==================== -->
+    <section id="admin-interface" class="hidden space-y-4">
+      <div id="admin-login-box" class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-3.5">
+        <h2 class="text-base font-bold text-white">Admin Console Authentication</h2>
+        <p class="text-xs text-slate-400">Enter admin password to view free PT slots by slot &amp; days, HR requests, and sheet settings.</p>
+        <form onsubmit="handleAdminLogin(event)" class="flex gap-2">
+          <input
+            id="admin-password-input"
+            type="password"
+            required
+            placeholder="Admin Password"
+            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+          />
+          <button type="submit" class="shrink-0 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition">
+            Unlock
+          </button>
+        </form>
+        <p id="admin-login-error" class="hidden text-xs text-rose-400"></p>
+      </div>
+
+      <div id="admin-workspace" class="hidden space-y-4">
+        <nav class="grid grid-cols-3 gap-2 rounded-2xl border border-slate-800 bg-slate-900/90 p-2">
+          <button id="admin-tab-ptfinder" type="button" onclick="switchAdminTab('ptfinder')" class="rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950">
+            Free PT Finder
+          </button>
+          <button id="admin-tab-ops" type="button" onclick="switchAdminTab('ops')" class="rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200">
+            HR &amp; Logs
+          </button>
+          <button id="admin-tab-settings" type="button" onclick="switchAdminTab('settings')" class="rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200">
+            Logo &amp; Webhooks
+          </button>
+        </nav>
+
+        <!-- Admin Tab 1: Free PT Finder -->
+        <div id="admin-panel-ptfinder" class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Free Trainers by Time Slot &amp; Days</h2>
+              <p class="text-xs text-slate-400">Showing Free slots synced from Consolidated Slot Dashboard.</p>
+            </div>
+            <button type="button" onclick="syncFreeSlotsFromSheet()" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-slate-700 transition">
+              Sync Free Slots
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="admin-slot-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                1. Time Slot
+              </label>
+              <select id="admin-slot-select" onchange="renderAdminPtFinder()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white"></select>
+            </div>
+
+            <div>
+              <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                2. Days (MWF or TTS)
+              </span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="admin-days-mwf" type="button" onclick="setAdminPtDays('MWF')" class="rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-slate-950">
+                  MWF
+                </button>
+                <button id="admin-days-tts" type="button" onclick="setAdminPtDays('TTS')" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-200">
+                  TTS
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="admin-pt-results" class="space-y-2 pt-1"></div>
+        </div>
+
+        <!-- Admin Tab 2: HR Approvals & Logs -->
+        <div id="admin-panel-ops" class="hidden rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-bold text-white">Leave &amp; Half-Day Approvals</h2>
+              <button
+                type="button"
+                onclick="openAdminApprovalPopup()"
+                class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 transition"
+              >
+                Open Pop-Up
+              </button>
+            </div>
+            <div id="admin-hr-requests-list" class="space-y-2 text-xs text-slate-300">
+              <p class="text-slate-400">No leave or half-day requests yet.</p>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-800 pt-3 space-y-2">
+            <h3 class="text-sm font-bold text-white">Recent Attendance &amp; Activity Logs</h3>
+            <div id="admin-logs-list" class="space-y-2 text-xs text-slate-300">
+              <p class="text-slate-400">No entries recorded in this session yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Tab 3: Logo & Separate Webhooks -->
+        <div id="admin-panel-settings" class="hidden rounded-2xl border border-slate-800 bg-slate-900/90 p-5 space-y-4">
+          <div class="space-y-2">
+            <h2 class="text-base font-bold text-white">Official Logo Override</h2>
+            <p class="text-xs text-slate-400">
+              Keep <code class="text-emerald-300">kenzo_fitness_logo.jpg</code> next to <code class="text-emerald-300">index.html</code>, or upload an image here.
+            </p>
+            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-500 file:px-3 file:py-2 file:font-semibold file:text-slate-950 hover:file:bg-emerald-400" />
+          </div>
+
+          <div class="border-t border-slate-800 pt-4 space-y-2">
+            <h3 class="text-sm font-bold text-white">Consolidated Slot Dashboard URL (doGet)</h3>
+            <div class="flex gap-2">
+              <input
+                id="webhook-url-input"
+                type="url"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              />
+              <button type="button" onclick="saveWebhookUrl()" class="shrink-0 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950">
+                Save &amp; Sync
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-800 pt-4 space-y-2">
+            <h3 class="text-sm font-bold text-white">Attendance &amp; HR Webhook URL (doPost / doGet)</h3>
+            <div class="flex gap-2">
+              <input
+                id="attendance-webhook-input"
+                type="url"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              />
+              <button type="button" onclick="saveAttendanceWebhookUrl()" class="shrink-0 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950">
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Admin Approval Pop-Up Modal -->
+  <div id="admin-approval-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl border border-amber-500/40 bg-slate-900 p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+            Admin Approval Pop-Up
+          </span>
+          <h2 class="mt-1 text-base font-bold text-white">Pending Leave &amp; Half-Day Requests</h2>
+        </div>
+        <button
+          type="button"
+          onclick="closeAdminApprovalPopup()"
+          class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:text-white"
+        >
+          Close
+        </button>
+      </div>
+
+      <div id="admin-popup-requests-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSCODE = 'Kenzo@26';
+    const DEFAULT_SLOT_DASHBOARD_WEBHOOK = '';
+    const DEFAULT_ATTENDANCE_WEBHOOK = 'https://script.google.com/macros/s/AKfycbwt9F2200kTfCW8HWzEbDPkkXcs88RgV1OHaSiqWJnVYdOLFMrlh2_7C1CYGttx81B9Lw/exec';
+
+    const GYM_LOCATION = {
+      lat: 18.5640352,
+      lng: 73.7776125,
+      maxMeters: 50
+    };
+
+    const LOGGED_STAFF_STORAGE_KEY = 'kenzo_baner_logged_staff_v1';
+    const ACTIVE_IN_STORAGE_KEY = 'kenzo_baner_active_checkins_v1';
+    const HR_REQUESTS_STORAGE_KEY = 'kenzo_baner_hr_requests_v1';
+    const NOTIFIED_HR_STORAGE_KEY = 'kenzo_baner_notified_hr_ids_v1';
+    const ATTENDANCE_HISTORY_STORAGE_KEY = 'kenzo_baner_attendance_history_v1';
+
+    const STAFF_PINS = {
+      'Trainer 1': '12345',
+      'Trainer 2': '12345',
+      'Trainer 3': '123456',
+      'Trainer 4': '12345',
+      'Trainer 5': '1234',
+      'Trainer 6': '1234',
+      'Trainer 7': '12345',
+      'Sales Rep 1': '3232',
+      'Sales Rep 2': '4343',
+      'Sales Rep 3': '4354'
+    };
+
+    const STAFF_IDS = {
+      'Trainer 1': 'KFBT1',
+      'Trainer 2': 'KFBT2',
+      'Trainer 3': 'KFBT3',
+      'Trainer 4': 'KFBT4',
+      'Trainer 5': 'KFBT5',
+      'Trainer 6': 'KFBT6',
+      'Trainer 7': 'KFBT7',
+      'Sales Rep 1': 'KFBS1',
+      'Sales Rep 2': 'KFBS2',
+      'Sales Rep 3': 'KFBS3'
+    };
+
+    const SPLIT_SHIFT_STAFF = new Set([
+      // Add Baner split-shift staff names here if needed, e.g. 'Trainer 1'
+    ]);
+
+    const TRAINER_SHEET_LINKS = {
+      'Trainer 1': '#',
+      'Trainer 2': '#',
+      'Trainer 3': '#',
+      'Trainer 4': '#',
+      'Trainer 5': '#',
+      'Trainer 6': '#',
+      'Trainer 7': '#'
+    };
+
+    const STAFF_LIST = Object.keys(STAFF_PINS);
+    const TRAINERS = Object.keys(TRAINER_SHEET_LINKS);
+
+    const TIME_SLOTS = [
+      '05:00 AM - 06:00 AM', '06:00 AM - 07:00 AM', '07:00 AM - 08:00 AM',
+      '08:00 AM - 09:00 AM', '09:00 AM - 10:00 AM', '10:00 AM - 11:00 AM',
+      '11:00 AM - 12:00 PM', '12:00 PM - 01:00 PM', '01:00 PM - 02:00 PM',
+      '02:00 PM - 03:00 PM', '03:00 PM - 04:00 PM', '04:00 PM - 05:00 PM',
+      '05:00 PM - 06:00 PM', '06:00 PM - 07:00 PM', '07:00 PM - 08:00 PM',
+      '08:00 PM - 09:00 PM', '09:00 PM - 10:00 PM', '10:00 PM - 11:00 PM',
+      '11:00 PM - 12:00 AM'
+    ];
+
+    function syncDefaultWebhooks() {
+      let slotUrl = DEFAULT_SLOT_DASHBOARD_WEBHOOK;
+      let attUrl = DEFAULT_ATTENDANCE_WEBHOOK;
+      try {
+        if (DEFAULT_SLOT_DASHBOARD_WEBHOOK) {
+          localStorage.setItem('kenzo_baner_webhook_url', DEFAULT_SLOT_DASHBOARD_WEBHOOK);
+        } else {
+          slotUrl = localStorage.getItem('kenzo_baner_webhook_url') || '';
+        }
+        if (DEFAULT_ATTENDANCE_WEBHOOK) {
+          localStorage.setItem('kenzo_baner_attendance_webhook_url', DEFAULT_ATTENDANCE_WEBHOOK);
+          attUrl = DEFAULT_ATTENDANCE_WEBHOOK;
+        } else {
+          attUrl = localStorage.getItem('kenzo_baner_attendance_webhook_url') || '';
+        }
+      } catch (_) {}
+      const slotInput = document.getElementById('webhook-url-input');
+      const attInput = document.getElementById('attendance-webhook-input');
+      if (slotInput) slotInput.value = slotUrl;
+      if (attInput) attInput.value = attUrl;
+    }
+
+    function loadPersistedStaff() {
+      try {
+        const saved = localStorage.getItem(LOGGED_STAFF_STORAGE_KEY) || sessionStorage.getItem('kenzo_baner_logged_staff') || '';
+        if (saved && STAFF_PINS[saved]) {
+          localStorage.setItem(LOGGED_STAFF_STORAGE_KEY, saved);
+          return saved;
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function persistStaffSession(name) {
+      try {
+        if (name) {
+          localStorage.setItem(LOGGED_STAFF_STORAGE_KEY, name);
+          sessionStorage.setItem('kenzo_baner_logged_staff', name);
+        } else {
+          localStorage.removeItem(LOGGED_STAFF_STORAGE_KEY);
+          sessionStorage.removeItem('kenzo_baner_logged_staff');
+        }
+      } catch (_) {}
+    }
+
+    let currentStaff = loadPersistedStaff();
+    let adminUnlocked = false;
+    let trainerPtDays = 'MWF';
+    let adminPtDays = 'MWF';
+    let freeSlotsCache = loadFreeSlotsCache();
+    let hrRequests = loadHrRequests();
+    let attendanceHistoryCache = loadAttendanceHistoryCache();
+    let logs = [];
+
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById('pwa-install-btn');
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById('pwa-install-btn');
+      if (installBtn) installBtn.classList.add('hidden');
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch (_) {}
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById('pwa-install-btn');
+      if (installBtn) installBtn.classList.add('hidden');
+    }
+
+    function loadFreeSlotsCache() {
+      try {
+        const saved = localStorage.getItem('kenzo_baner_consolidated_free_slots_v1');
+        if (saved) return JSON.parse(saved);
+      } catch (_) {}
+      return [];
+    }
+
+    function saveFreeSlotsCache(list) {
+      freeSlotsCache = list;
+      try {
+        localStorage.setItem('kenzo_baner_consolidated_free_slots_v1', JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function loadHrRequests() {
+      try {
+        const saved = localStorage.getItem(HR_REQUESTS_STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (_) {}
+      return [];
+    }
+
+    function saveHrRequests(list) {
+      hrRequests = list;
+      try {
+        localStorage.setItem(HR_REQUESTS_STORAGE_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function loadAttendanceHistoryCache() {
+      try {
+        const saved = localStorage.getItem(ATTENDANCE_HISTORY_STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (_) {}
+      return {};
+    }
+
+    function saveAttendanceHistoryForStaff(staffName, records) {
+      if (!staffName) return;
+      attendanceHistoryCache[staffName] = records;
+      try {
+        localStorage.setItem(ATTENDANCE_HISTORY_STORAGE_KEY, JSON.stringify(attendanceHistoryCache));
+      } catch (_) {}
+    }
+
+    function getNotifiedHrIds() {
+      try {
+        return JSON.parse(localStorage.getItem(NOTIFIED_HR_STORAGE_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function markHrIdsNotified(ids) {
+      const existing = new Set(getNotifiedHrIds());
+      for (const id of ids) existing.add(id);
+      try {
+        localStorage.setItem(NOTIFIED_HR_STORAGE_KEY, JSON.stringify([...existing]));
+      } catch (_) {}
+    }
+
+    function getSlotDashboardWebhookUrl() {
+      try {
+        const inputVal = (document.getElementById('webhook-url-input')?.value || '').trim();
+        if (inputVal) return inputVal;
+        const savedVal = (localStorage.getItem('kenzo_baner_webhook_url') || '').trim();
+        if (savedVal) return savedVal;
+      } catch (_) {}
+      return DEFAULT_SLOT_DASHBOARD_WEBHOOK;
+    }
+
+    function getAttendanceWebhookUrl() {
+      try {
+        const inputVal = (document.getElementById('attendance-webhook-input')?.value || '').trim();
+        if (inputVal) return inputVal;
+        const saved = (localStorage.getItem('kenzo_baner_attendance_webhook_url') || '').trim();
+        if (saved) return saved;
+      } catch (_) {}
+      return DEFAULT_ATTENDANCE_WEBHOOK;
+    }
+
+    function getDefaultSessionForNow() {
+      return new Date().getHours() < 15 ? 'Session 1' : 'Session 2';
+    }
+
+    function getSelectedShiftSession() {
+      const sessionSelect = document.getElementById('scanner-shift-session');
+      return SPLIT_SHIFT_STAFF.has(currentStaff)
+        ? (sessionSelect?.value || getDefaultSessionForNow())
+        : 'Session 1';
+    }
+
+    function syncShiftSessionUI() {
+      const box = document.getElementById('shift-session-box');
+      const select = document.getElementById('scanner-shift-session');
+      if (!box || !select) return;
+
+      const isSplit = SPLIT_SHIFT_STAFF.has(currentStaff);
+      box.classList.toggle('hidden', !isSplit);
+      select.value = isSplit ? getDefaultSessionForNow() : 'Session 1';
+    }
+
+    function getTodayKeyDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getActiveCheckIns() {
+      try {
+        return JSON.parse(localStorage.getItem(ACTIVE_IN_STORAGE_KEY) || '{}');
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function setActiveCheckIn(staffId, shiftSession, isCheckedIn) {
+      const map = getActiveCheckIns();
+      const key = `${getTodayKeyDate()}|${staffId}|${shiftSession}`;
+      if (isCheckedIn) {
+        map[key] = true;
+      } else {
+        delete map[key];
+      }
+      try {
+        localStorage.setItem(ACTIVE_IN_STORAGE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    function hasActiveCheckIn(staffId, shiftSession) {
+      const map = getActiveCheckIns();
+      return Boolean(map[`${getTodayKeyDate()}|${staffId}|${shiftSession}`]);
+    }
+
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function verifyWithinGymRadius() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error('Location is not supported on this device/browser.'));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const dist = getDistanceMeters(
+              pos.coords.latitude,
+              pos.coords.longitude,
+              GYM_LOCATION.lat,
+              GYM_LOCATION.lng
+            );
+            const distanceMeters = Math.round(dist);
+            const accuracyMeters = Math.round(pos.coords.accuracy || 0);
+            if (dist <= GYM_LOCATION.maxMeters) {
+              resolve({
+                latitude: pos.coords.latitude,
+                longitude: pos.coords.longitude,
+                distanceMeters,
+                accuracyMeters
+              });
+            } else {
+              reject(new Error(`Outside ${GYM_LOCATION.maxMeters}m gym radius (${distanceMeters}m away).`));
+            }
+          },
+          (err) => {
+            reject(new Error('Location permission required or GPS unavailable: ' + (err.message || 'denied')));
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+      });
+    }
+
+    function initApp() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
+
+      syncDefaultWebhooks();
+
+      try {
+        const customLogo = localStorage.getItem('kenzo_baner_custom_logo');
+        if (customLogo) {
+          const img = document.getElementById('app-logo-img');
+          img.src = customLogo;
+          img.classList.remove('hidden');
+          document.getElementById('app-logo-fallback').classList.add('hidden');
+        }
+      } catch (_) {}
+
+      const select = document.getElementById('login-staff-select');
+      for (const name of STAFF_LIST) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        select.appendChild(opt);
+      }
+
+      const slotSelect = document.getElementById('admin-slot-select');
+      for (const slot of TIME_SLOTS) {
+        const opt = document.createElement('option');
+        opt.value = slot;
+        opt.textContent = slot;
+        slotSelect.appendChild(opt);
+      }
+
+      syncStaffAuthUI();
+      renderTrainerPtSlots();
+      renderAdminPtFinder();
+      renderHrRequests();
+      syncFreeSlotsFromSheet();
+      syncHrRequestsFromSheet();
+      if (currentStaff) {
+        syncAttendanceHistory(false);
+      }
+
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          syncFreeSlotsFromSheet();
+          syncHrRequestsFromSheet();
+        }
+      }, 30000);
+    }
+
+    function fetchJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'kenzoSlotCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const sep = url.includes('?') ? '&' : '?';
+
+        const cleanup = () => {
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP load failed'));
+        };
+
+        script.src = `${url}${sep}callback=${cbName}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    function setAttendanceHistoryStatus(msg) {
+      const el = document.getElementById('attendance-history-status');
+      if (el) el.textContent = msg;
+    }
+
+    function renderAttendanceHistory() {
+      const listEl = document.getElementById('staff-attendance-history-list');
+      if (!listEl) return;
+
+      const records = Array.isArray(attendanceHistoryCache[currentStaff])
+        ? attendanceHistoryCache[currentStaff]
+        : [];
+
+      if (!records.length) {
+        listEl.innerHTML = `
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-xs text-slate-400">
+            No previous attendance records found for <strong>${currentStaff}</strong> yet.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = records.map((item) => {
+        const isOut = String(item.scanType || '').toUpperCase().includes('OUT');
+        const badgeClass = isOut
+          ? 'border-amber-500/30 bg-amber-500/15 text-amber-300'
+          : 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300';
+
+        const metaParts = [];
+        if (item.shiftSession) metaParts.push(item.shiftSession);
+        if (item.source) metaParts.push(item.source);
+        if (item.distanceMeters !== null && item.distanceMeters !== undefined && item.distanceMeters !== '') {
+          metaParts.push(`${item.distanceMeters}m`);
+        }
+
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5">
+            <div>
+              <p class="text-xs font-semibold text-white">${item.date || '—'} ${item.time ? `• ${item.time}` : ''}</p>
+              <p class="text-[11px] text-slate-400">${metaParts.join(' • ') || 'Attendance Scan'}</p>
+            </div>
+            <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badgeClass}">
+              ${item.scanType || 'Check IN'}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function syncAttendanceHistory(showLoadingMsg = false) {
+      if (!currentStaff) return;
+      renderAttendanceHistory();
+
+      const baseUrl = getAttendanceWebhookUrl();
+      if (!baseUrl) {
+        setAttendanceHistoryStatus('Attendance webhook URL not set.');
+        return;
+      }
+
+      if (showLoadingMsg) {
+        setAttendanceHistoryStatus('Loading your previous attendance...');
+      }
+
+      const staffId = STAFF_IDS[currentStaff] || '';
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const queryUrl = `${baseUrl}${sep}action=attendance_history&staff=${encodeURIComponent(currentStaff)}&staffId=${encodeURIComponent(staffId)}`;
+
+      try {
+        let data;
+        try {
+          const res = await fetch(queryUrl);
+          data = await res.json();
+        } catch (_) {
+          data = await fetchJsonp(queryUrl);
+        }
+
+        if (data && data.ok && Array.isArray(data.history)) {
+          saveAttendanceHistoryForStaff(currentStaff, data.history);
+          renderAttendanceHistory();
+          setAttendanceHistoryStatus(`Showing ${data.history.length} recent attendance entries (updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}).`);
+        } else {
+          setAttendanceHistoryStatus('Showing cached attendance.');
+        }
+      } catch (_) {
+        setAttendanceHistoryStatus('Showing cached attendance (unable to reach Attendance sheet right now).');
+      }
+    }
+
+    function setSyncStatus(msg) {
+      const el = document.getElementById('slot-sync-status');
+      if (el) el.textContent = msg;
+    }
+
+    async function syncFreeSlotsFromSheet() {
+      const url = getSlotDashboardWebhookUrl();
+      if (!url) {
+        setSyncStatus('Consolidated Slot Dashboard URL not set yet.');
+        return;
+      }
+
+      setSyncStatus('Syncing Free slots from Consolidated Slot Dashboard...');
+      try {
+        let data;
+        try {
+          const res = await fetch(url);
+          data = await res.json();
+        } catch (_) {
+          data = await fetchJsonp(url);
+        }
+
+        if (data && typeof data.attendanceWebhookUrl === 'string' && data.attendanceWebhookUrl.trim()) {
+          const remoteAttUrl = data.attendanceWebhookUrl.trim();
+          try {
+            localStorage.setItem('kenzo_baner_attendance_webhook_url', remoteAttUrl);
+          } catch (_) {}
+          const attInput = document.getElementById('attendance-webhook-input');
+          if (attInput) attInput.value = remoteAttUrl;
+        }
+
+        if (data && Array.isArray(data.hrRequests)) {
+          saveHrRequests(data.hrRequests);
+          renderHrRequests();
+          checkStaffApprovalNotifications();
+        }
+
+        if (data && Array.isArray(data.freeSlots)) {
+          saveFreeSlotsCache(data.freeSlots);
+          renderTrainerPtSlots();
+          renderAdminPtFinder();
+          setSyncStatus(`Synced ${data.freeSlots.length} Free slots at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`);
+        } else {
+          setSyncStatus('Connected to Web App, but no freeSlots array was returned.');
+        }
+      } catch (err) {
+        setSyncStatus('Could not reach Consolidated Slot Dashboard Web App. Check deployment access ("Anyone").');
+      }
+    }
+
+    function trainerMatches(sheetTrainer, appTrainer) {
+      const a = String(sheetTrainer || '').trim().toLowerCase();
+      const b = String(appTrainer || '').trim().toLowerCase();
+      if (!a || !b) return false;
+      if (a === b) return true;
+      if (b === 'aniket bhagde') return a === 'aniket bhagde' || a === 'aniket' || a === 'aniket 1';
+      if (b === 'naved') return a === 'naved' || a === 'naveed';
+      return a.includes(b) || b.includes(a);
+    }
+
+    function getTrainerFreeSlots(trainer, days) {
+      return freeSlotsCache.filter((item) =>
+        String(item.status || '').toLowerCase() === 'free' &&
+        String(item.days || '').toUpperCase() === days &&
+        trainerMatches(item.trainer, trainer)
+      );
+    }
+
+    function renderTrainerPtSlots() {
+      const container = document.getElementById('trainer-pt-slots-list');
+      const trainerKey = TRAINER_SHEET_LINKS[currentStaff] ? currentStaff : TRAINERS[0];
+      const linkEl = document.getElementById('trainer-sheet-link');
+      linkEl.href = TRAINER_SHEET_LINKS[trainerKey] || '#';
+      linkEl.textContent = `Open ${trainerKey}'s PT Sheet`;
+
+      const freeList = getTrainerFreeSlots(trainerKey, trainerPtDays);
+      if (!freeList.length) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-xs text-slate-400">
+            No synced Free slots found for <strong>${trainerKey}</strong> (${trainerPtDays}). Save your Consolidated Slot Dashboard URL in <strong>Admin Console → Logo &amp; Webhooks</strong> and tap <strong>Sync Free Slots</strong>, or update your PT sheet directly.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = freeList.map((entry) => `
+        <div class="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-950/15 px-3.5 py-2.5">
+          <span class="text-xs font-medium text-white">${entry.timeSlot}</span>
+          <span class="rounded-full border border-emerald-500/40 bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">Free</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminPtFinder() {
+      const slot = document.getElementById('admin-slot-select').value || TIME_SLOTS[0];
+      const container = document.getElementById('admin-pt-results');
+
+      const freeTrainers = TRAINERS.filter((trainer) =>
+        freeSlotsCache.some((item) =>
+          String(item.status || '').toLowerCase() === 'free' &&
+          item.timeSlot === slot &&
+          String(item.days || '').toUpperCase() === adminPtDays &&
+          trainerMatches(item.trainer, trainer)
+        )
+      );
+
+      const freeSummary = `
+        <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
+          <p class="text-xs font-bold text-emerald-300">
+            Free Trainers (${slot} • ${adminPtDays}): ${freeTrainers.length ? freeTrainers.join(', ') : 'None'}
+          </p>
+        </div>
+      `;
+
+      const rows = freeTrainers.map((trainer) => `
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2">
+          <span class="text-xs font-medium text-white">${trainer}</span>
+          <div class="flex items-center gap-2">
+            <a href="${TRAINER_SHEET_LINKS[trainer]}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-emerald-300 underline">
+              PT Sheet
+            </a>
+            <span class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">Free</span>
+          </div>
+        </div>
+      `).join('');
+
+      container.innerHTML = freeSummary + rows;
+    }
+
+    function isValidStaffPin(name, enteredPin) {
+      const assignedPin = (STAFF_PINS[name] || '').trim();
+      return Boolean(assignedPin) && enteredPin === assignedPin;
+    }
+
+    function handleStaffLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('login-staff-select').value;
+      const pin = document.getElementById('login-staff-pin').value.trim();
+      const errEl = document.getElementById('staff-login-error');
+
+      if (!name) {
+        errEl.textContent = 'Please select your name.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!isValidStaffPin(name, pin)) {
+        errEl.textContent = 'Invalid secret PIN for ' + name + '.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      currentStaff = name;
+      persistStaffSession(currentStaff);
+      document.getElementById('login-staff-pin').value = '';
+      syncStaffAuthUI();
+      renderTrainerPtSlots();
+      renderHrRequests();
+      checkStaffApprovalNotifications();
+      syncAttendanceHistory(false);
+    }
+
+    function logoutStaff() {
+      currentStaff = '';
+      persistStaffSession('');
+      document.getElementById('login-staff-select').value = '';
+      document.getElementById('login-staff-pin').value = '';
+      dismissStaffApprovalBanner();
+      syncStaffAuthUI();
+    }
+
+    function syncStaffAuthUI() {
+      const loginScreen = document.getElementById('staff-login-screen');
+      const loggedInView = document.getElementById('staff-logged-in-view');
+      if (currentStaff) {
+        loginScreen.classList.add('hidden');
+        loggedInView.classList.remove('hidden');
+        document.getElementById('active-staff-badge').textContent = currentStaff;
+        document.getElementById('scanner-staff-name').value = currentStaff;
+        syncShiftSessionUI();
+        renderRecentScans();
+        renderAttendanceHistory();
+        renderHrRequests();
+        checkStaffApprovalNotifications();
+      } else {
+        loginScreen.classList.remove('hidden');
+        loggedInView.classList.add('hidden');
+        document.getElementById('scanner-staff-name').value = '';
+      }
+    }
+
+    function togglePinVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function switchInterface(mode) {
+      const staffSec = document.getElementById('staff-interface');
+      const adminSec = document.getElementById('admin-interface');
+      const staffBtn = document.getElementById('mode-staff-btn');
+      const adminBtn = document.getElementById('mode-admin-btn');
+      const lockBtn = document.getElementById('admin-lock-btn');
+
+      if (mode === 'admin') {
+        staffSec.classList.add('hidden');
+        adminSec.classList.remove('hidden');
+        adminBtn.className = 'rounded-lg bg-emerald-500 px-3 py-2.5 text-sm font-semibold text-slate-950 shadow transition';
+        staffBtn.className = 'rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white transition';
+        if (adminUnlocked) {
+          lockBtn.classList.remove('hidden');
+          renderHrRequests();
+          openAdminApprovalPopupIfPending();
+        }
+        syncHrRequestsFromSheet();
+      } else {
+        closeAdminApprovalPopup();
+        adminSec.classList.add('hidden');
+        staffSec.classList.remove('hidden');
+        lockBtn.classList.add('hidden');
+        staffBtn.className = 'rounded-lg bg-emerald-500 px-3 py-2.5 text-sm font-semibold text-slate-950 shadow transition';
+        adminBtn.className = 'rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white transition';
+        renderHrRequests();
+        checkStaffApprovalNotifications();
+      }
+    }
+
+    function switchStaffTab(tab) {
+      const tabs = ['scanner', 'history', 'leave', 'halfday', 'pt'];
+      for (const t of tabs) {
+        document.getElementById('staff-panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('staff-tab-' + t);
+        const extraCol = t === 'pt' ? 'col-span-2 sm:col-span-1 ' : '';
+        btn.className = t === tab
+          ? `${extraCol}rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-slate-950 transition`
+          : `${extraCol}rounded-xl bg-slate-800/80 px-3 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition`;
+      }
+      if (tab === 'history') {
+        syncAttendanceHistory(true);
+      } else if (tab === 'leave' || tab === 'halfday') {
+        renderHrRequests();
+        syncHrRequestsFromSheet();
+      }
+    }
+
+    async function recordAttendance(action, source = 'Manual') {
+      if (!currentStaff) return;
+      const statusEl = document.getElementById('qr-scanner-status');
+      const scanType = String(action || '').toUpperCase().includes('OUT') ? 'OUT' : 'IN';
+      const staffId = STAFF_IDS[currentStaff] || '';
+      const secretPin = (STAFF_PINS[currentStaff] || '').trim();
+      const shiftSession = getSelectedShiftSession();
+
+      if (scanType === 'OUT' && !hasActiveCheckIn(staffId, shiftSession)) {
+        const msg = `Cannot Check OUT before checking IN for ${shiftSession} today.`;
+        if (statusEl) statusEl.textContent = msg;
+        alert(msg);
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = `Checking location (${GYM_LOCATION.maxMeters}m gym radius)...`;
+      let geo;
+      try {
+        geo = await verifyWithinGymRadius();
+      } catch (err) {
+        const msg = err?.message || 'Unable to verify 50m gym radius.';
+        if (statusEl) statusEl.textContent = msg;
+        alert(msg);
+        return;
+      }
+
+      const nowObj = new Date();
+      const now = nowObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const dateStr = nowObj.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
+      const sessionLabel = SPLIT_SHIFT_STAFF.has(currentStaff) ? ` [${shiftSession}]` : '';
+      const entry = `${currentStaff} (${staffId})${sessionLabel} — ${action} at ${now} (${source}, ${geo.distanceMeters}m)`;
+      logs.unshift(entry);
+      renderRecentScans();
+      renderAdminLogs();
+
+      const existingHistory = Array.isArray(attendanceHistoryCache[currentStaff])
+        ? attendanceHistoryCache[currentStaff]
+        : [];
+      existingHistory.unshift({
+        date: dateStr,
+        time: now,
+        scanType: action,
+        shiftSession: SPLIT_SHIFT_STAFF.has(currentStaff) ? shiftSession : '',
+        source: source,
+        distanceMeters: geo.distanceMeters,
+        timestamp: nowObj.toISOString()
+      });
+      saveAttendanceHistoryForStaff(currentStaff, existingHistory.slice(0, 60));
+      renderAttendanceHistory();
+
+      if (scanType === 'IN') {
+        setActiveCheckIn(staffId, shiftSession, true);
+      } else {
+        setActiveCheckIn(staffId, shiftSession, false);
+      }
+
+      if (statusEl) {
+        statusEl.textContent = `${action}${sessionLabel} recorded at ${now} (${geo.distanceMeters}m from gym).`;
+      }
+
+      await sendToWebhook({
+        action: 'scan',
+        staffId: staffId,
+        secretPin: secretPin,
+        scanType: scanType,
+        shiftSession: shiftSession,
+        staff: currentStaff,
+        source: source,
+        latitude: geo.latitude,
+        longitude: geo.longitude,
+        distanceMeters: geo.distanceMeters,
+        accuracyMeters: geo.accuracyMeters,
+        timestamp: nowObj.toISOString()
+      });
+    }
+
+    function renderRecentScans() {
+      const list = document.getElementById('recent-scans-list');
+      const userScans = logs.filter((l) => l.startsWith(currentStaff + ' ') && l.includes('— Check'));
+      if (!userScans.length) {
+        list.innerHTML = '<li>No scans recorded yet today.</li>';
+        return;
+      }
+      list.innerHTML = userScans.slice(0, 6).map((item) =>
+        `<li class="rounded-lg bg-slate-950/70 border border-slate-800/80 px-3 py-1.5 text-slate-200">${item}</li>`
+      ).join('');
+    }
+
+    function submitHrRequest(e, kind) {
+      e.preventDefault();
+      if (!currentStaff) return;
+
+      const staffId = STAFF_IDS[currentStaff] || '';
+      const details = kind === 'Leave'
+        ? {
+            fromDate: document.getElementById('leave-from').value,
+            toDate: document.getElementById('leave-to').value,
+            reason: document.getElementById('leave-reason').value.trim()
+          }
+        : {
+            date: document.getElementById('halfday-date').value,
+            session: document.getElementById('halfday-session').value,
+            reason: document.getElementById('halfday-reason').value.trim()
+          };
+
+      const summaryDates = kind === 'Leave'
+        ? `${details.fromDate} to ${details.toDate}`
+        : `${details.date} (${details.session})`;
+
+      const reqObj = {
+        id: 'HR_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        staff: currentStaff,
+        staffId: staffId,
+        kind: kind,
+        summaryDates: summaryDates,
+        reason: details.reason,
+        status: 'Pending',
+        createdAt: new Date().toISOString()
+      };
+
+      hrRequests.unshift(reqObj);
+      saveHrRequests(hrRequests);
+
+      const logEntry = `${currentStaff} (${staffId}) submitted ${kind} Request [${summaryDates}] — Pending`;
+      logs.unshift(logEntry);
+      renderAdminLogs();
+      renderHrRequests();
+
+      sendToWebhook({
+        type: 'hr_request',
+        action: 'hr_request',
+        request: reqObj,
+        staff: currentStaff,
+        staffId: staffId,
+        kind: kind,
+        details: details,
+        timestamp: reqObj.createdAt
+      });
+
+      e.target.reset();
+      alert(`${kind} request submitted for ${currentStaff}. Waiting for Admin approval.`);
+    }
+
+    function approveHrRequest(requestId) {
+      const req = hrRequests.find((r) => r.id === requestId);
+      if (!req) return;
+
+      req.status = 'Approved';
+      req.approvedAt = new Date().toISOString();
+      saveHrRequests(hrRequests);
+
+      const logEntry = `Admin APPROVED ${req.kind} Request for ${req.staff} [${req.summaryDates}]`;
+      logs.unshift(logEntry);
+      renderAdminLogs();
+      renderHrRequests();
+      openAdminApprovalPopupIfPending();
+
+      sendToWebhook({
+        type: 'hr_approval',
+        action: 'hr_approval',
+        requestId: req.id,
+        staff: req.staff,
+        staffId: req.staffId,
+        kind: req.kind,
+        summaryDates: req.summaryDates,
+        status: 'Approved',
+        timestamp: req.approvedAt
+      });
+
+      if (currentStaff === req.staff) {
+        checkStaffApprovalNotifications();
+      }
+    }
+
+    function rejectHrRequest(requestId) {
+      const req = hrRequests.find((r) => r.id === requestId);
+      if (!req) return;
+
+      req.status = 'Rejected';
+      req.rejectedAt = new Date().toISOString();
+      saveHrRequests(hrRequests);
+
+      const logEntry = `Admin REJECTED ${req.kind} Request for ${req.staff} [${req.summaryDates}]`;
+      logs.unshift(logEntry);
+      renderAdminLogs();
+      renderHrRequests();
+      openAdminApprovalPopupIfPending();
+
+      sendToWebhook({
+        type: 'hr_approval',
+        action: 'hr_approval',
+        requestId: req.id,
+        staff: req.staff,
+        staffId: req.staffId,
+        kind: req.kind,
+        summaryDates: req.summaryDates,
+        status: 'Rejected',
+        timestamp: req.rejectedAt
+      });
+    }
+
+    function openAdminApprovalPopup() {
+      const modal = document.getElementById('admin-approval-modal');
+      if (!modal) return;
+      renderAdminPopupRequests();
+      modal.classList.remove('hidden');
+    }
+
+    function closeAdminApprovalPopup() {
+      const modal = document.getElementById('admin-approval-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function openAdminApprovalPopupIfPending() {
+      if (!adminUnlocked) return;
+      const pending = hrRequests.filter((r) => r.status === 'Pending');
+      if (pending.length > 0) {
+        openAdminApprovalPopup();
+      } else {
+        closeAdminApprovalPopup();
+      }
+    }
+
+    function renderAdminPopupRequests() {
+      const listEl = document.getElementById('admin-popup-requests-list');
+      if (!listEl) return;
+
+      const pending = hrRequests.filter((r) => r.status === 'Pending');
+      if (!pending.length) {
+        listEl.innerHTML = `
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-xs text-slate-400">
+            No pending Leave or Half-Day requests right now.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = pending.map((r) => `
+        <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-white">${r.staff} <span class="text-slate-400 font-normal">(${r.staffId || 'Staff'})</span></p>
+              <p class="text-xs font-semibold text-emerald-300 mt-0.5">${r.kind} • ${r.summaryDates}</p>
+            </div>
+            <span class="rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+              Pending
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">Reason: ${r.reason || '—'}</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button
+              type="button"
+              onclick="approveHrRequest('${r.id}')"
+              class="rounded-lg bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition"
+            >
+              Approve
+            </button>
+            <button
+              type="button"
+              onclick="rejectHrRequest('${r.id}')"
+              class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/25 transition"
+            >
+              Reject
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHrRequests() {
+      const adminList = document.getElementById('admin-hr-requests-list');
+      if (adminList) {
+        if (!hrRequests.length) {
+          adminList.innerHTML = '<p class="text-slate-400">No leave or half-day requests yet.</p>';
+        } else {
+          adminList.innerHTML = hrRequests.map((r) => {
+            const badgeClass = r.status === 'Approved'
+              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+              : r.status === 'Rejected'
+                ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+                : 'border-amber-500/30 bg-amber-500/15 text-amber-300';
+
+            const actionsHtml = r.status === 'Pending'
+              ? `
+                <div class="flex gap-2 mt-2">
+                  <button type="button" onclick="approveHrRequest('${r.id}')" class="rounded-lg bg-emerald-500 px-3 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400">Approve</button>
+                  <button type="button" onclick="rejectHrRequest('${r.id}')" class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/25">Reject</button>
+                </div>
+              `
+              : '';
+
+            return `
+              <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-white">${r.staff} — ${r.kind} (${r.summaryDates})</span>
+                  <span class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${badgeClass}">${r.status}</span>
+                </div>
+                <p class="text-slate-400 mt-1">Reason: ${r.reason || '—'}</p>
+                ${actionsHtml}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const staffList = document.getElementById('staff-my-requests-list');
+      if (staffList && currentStaff) {
+        const mine = hrRequests.filter((r) => r.staff === currentStaff);
+        if (!mine.length) {
+          staffList.innerHTML = '<p>No leave or half-day requests submitted yet.</p>';
+        } else {
+          staffList.innerHTML = mine.map((r) => {
+            const badgeClass = r.status === 'Approved'
+              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+              : r.status === 'Rejected'
+                ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+                : 'border-amber-500/30 bg-amber-500/15 text-amber-300';
+
+            return `
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
+                <div>
+                  <p class="font-semibold text-white">${r.kind} • ${r.summaryDates}</p>
+                  <p class="text-[11px] text-slate-400">${r.reason || '—'}</p>
+                </div>
+                <span class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${badgeClass}">${r.status}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      if (document.getElementById('admin-approval-modal') && !document.getElementById('admin-approval-modal').classList.contains('hidden')) {
+        renderAdminPopupRequests();
+      }
+    }
+
+    function checkStaffApprovalNotifications() {
+      if (!currentStaff) return;
+      const notifiedSet = new Set(getNotifiedHrIds());
+      const unnotified = hrRequests.filter(
+        (r) =>
+          r.staff === currentStaff &&
+          (r.status === 'Approved' || r.status === 'Rejected') &&
+          !notifiedSet.has(r.id)
+      );
+      if (!unnotified.length) return;
+
+      const latest = unnotified[0];
+      const banner = document.getElementById('staff-approval-banner');
+      const bannerText = document.getElementById('staff-approval-banner-text');
+
+      if (banner && bannerText) {
+        bannerText.textContent = `Your ${latest.kind} request (${latest.summaryDates}) was ${latest.status.toUpperCase()} by Admin.`;
+        banner.classList.remove('hidden');
+      }
+
+      alert(`Notification: Your ${latest.kind} request (${latest.summaryDates}) has been ${latest.status} by Admin.`);
+      markHrIdsNotified(unnotified.map((item) => item.id));
+    }
+
+    function dismissStaffApprovalBanner() {
+      const banner = document.getElementById('staff-approval-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function setTrainerPtDays(days) {
+      trainerPtDays = days;
+      document.getElementById('trainer-days-mwf').className = days === 'MWF'
+        ? 'rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950'
+        : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300';
+      document.getElementById('trainer-days-tts').className = days === 'TTS'
+        ? 'rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950'
+        : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300';
+      renderTrainerPtSlots();
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('admin-password-input').value;
+      const err = document.getElementById('admin-login-error');
+      if (pass !== ADMIN_PASSCODE) {
+        err.textContent = 'Incorrect admin password.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      adminUnlocked = true;
+      document.getElementById('admin-login-box').classList.add('hidden');
+      document.getElementById('admin-workspace').classList.remove('hidden');
+      document.getElementById('admin-lock-btn').classList.remove('hidden');
+      document.getElementById('admin-password-input').value = '';
+      renderAdminPtFinder();
+      renderHrRequests();
+      openAdminApprovalPopupIfPending();
+      syncHrRequestsFromSheet();
+    }
+
+    function toggleAdminLock() {
+      adminUnlocked = false;
+      closeAdminApprovalPopup();
+      document.getElementById('admin-workspace').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+      document.getElementById('admin-lock-btn').classList.add('hidden');
+    }
+
+    function switchAdminTab(tab) {
+      for (const t of ['ptfinder', 'ops', 'settings']) {
+        document.getElementById('admin-panel-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('admin-tab-' + t).className = t === tab
+          ? 'rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950'
+          : 'rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200';
+      }
+      if (tab === 'ops') {
+        renderHrRequests();
+        renderAdminLogs();
+        syncHrRequestsFromSheet();
+      }
+    }
+
+    function setAdminPtDays(days) {
+      adminPtDays = days;
+      document.getElementById('admin-days-mwf').className = days === 'MWF'
+        ? 'rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-slate-950'
+        : 'rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-200';
+      document.getElementById('admin-days-tts').className = days === 'TTS'
+        ? 'rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-bold text-slate-950'
+        : 'rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-200';
+      renderAdminPtFinder();
+    }
+
+    function renderAdminLogs() {
+      const el = document.getElementById('admin-logs-list');
+      if (!logs.length) {
+        el.innerHTML = '<p class="text-slate-400">No entries recorded in this session yet.</p>';
+        return;
+      }
+      el.innerHTML = logs.map((l) => `<div class="rounded-lg bg-slate-950 border border-slate-800 px-3 py-2">${l}</div>`).join('');
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        try { localStorage.setItem('kenzo_baner_custom_logo', dataUrl); } catch (_) {}
+        const img = document.getElementById('app-logo-img');
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+        document.getElementById('app-logo-fallback').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveWebhookUrl() {
+      const val = document.getElementById('webhook-url-input').value.trim();
+      try { localStorage.setItem('kenzo_baner_webhook_url', val); } catch (_) {}
+      alert('Consolidated Slot Dashboard URL saved.');
+      syncFreeSlotsFromSheet();
+    }
+
+    function saveAttendanceWebhookUrl() {
+      const val = document.getElementById('attendance-webhook-input').value.trim();
+      try { localStorage.setItem('kenzo_baner_attendance_webhook_url', val); } catch (_) {}
+      alert('Attendance & HR webhook URL saved.');
+    }
+
+    async function syncHrRequestsFromSheet() {
+      const baseUrl = getAttendanceWebhookUrl();
+      if (!baseUrl) return;
+
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const queryUrl = `${baseUrl}${sep}action=hr_list`;
+
+      try {
+        let data;
+        try {
+          const res = await fetch(queryUrl);
+          data = await res.json();
+        } catch (_) {
+          data = await fetchJsonp(queryUrl);
+        }
+
+        if (data && data.ok && Array.isArray(data.hrRequests)) {
+          saveHrRequests(data.hrRequests);
+          renderHrRequests();
+          checkStaffApprovalNotifications();
+          if (adminUnlocked) {
+            openAdminApprovalPopupIfPending();
+          }
+        }
+      } catch (_) {}
+    }
+
+    function sendToWebhook(payload) {
+      try {
+        const url = getAttendanceWebhookUrl();
+        if (!url) return Promise.resolve();
+        return fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (_) {
+        return Promise.resolve();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

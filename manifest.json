@@ -1,0 +1,19 @@
+{
+  "name": "Kenzo Fitness Baner \u2014 Staff & Admin",
+  "short_name": "Kenzo Baner",
+  "description": "Attendance, HR requests, and PT slot operations for Kenzo Fitness Baner.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "./kenzo_fitness_logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
